@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Resoconto Consegne</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .month-select {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #007BFF;
+      color: white;
+    }
+
+    input[type="number"] {
+      width: 60px;
+    }
+
+    .summary {
+      font-weight: bold;
+      background-color: #e6f7ff;
+    }
+
+    .resoconto {
+      text-align: center;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Registro Consegne 2025</h1>
+
+    <div class="month-select">
+      <label for="mese">Seleziona mese:</label>
+      <select id="mese" onchange="cambiaMese()">
+        <option value="0">Gennaio</option>
+        <option value="1">Febbraio</option>
+        <option value="2">Marzo</option>
+        <option value="3">Aprile</option>
+        <option value="4">Maggio</option>
+        <option value="5">Giugno</option>
+        <option value="6">Luglio</option>
+        <option value="7">Agosto</option>
+        <option value="8">Settembre</option>
+        <option value="9">Ottobre</option>
+        <option value="10">Novembre</option>
+        <option value="11">Dicembre</option>
+      </select>
+    </div>
+
+    <table id="giorni">
+      <thead>
+        <tr>
+          <th>Giorno</th>
+          <th>Pacchi Consegnati</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="resoconto" id="resocontoMese"></div>
+  </div>
+
+  <script>
+    const oggi = new Date();
+    const anno = 2025;
+    let meseCorrente = oggi.getMonth();
+
+    document.getElementById("mese").value = meseCorrente;
+
+    function giorniNelMese(mese, anno) {
+      return new Date(anno, mese + 1, 0).getDate();
+    }
+
+    function salvaDati(mese, giorno, valore) {
+      const chiave = `mese_${mese}_giorno_${giorno}`;
+      localStorage.setItem(chiave, valore);
+    }
+
+    function caricaDati(mese, giorno) {
+      const chiave = `mese_${mese}_giorno_${giorno}`;
+      return localStorage.getItem(chiave) || "";
+    }
+
+    function aggiornaTabella() {
+      const tbody = document.querySelector("#giorni tbody");
+      tbody.innerHTML = "";
+
+      const giorni = giorniNelMese(meseCorrente, anno);
+      let totalePacchi = 0;
+      let giorniLavorati = 0;
+
+      for (let i = 1; i <= giorni; i++) {
+        const valore = caricaDati(meseCorrente, i);
+        const pacchi = parseInt(valore) || 0;
+        if (pacchi > 0) giorniLavorati++;
+        totalePacchi += pacchi;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${i}</td>
+          <td>
+            <input type="number" min="0" value="${valore}" onchange="salvaDati(${meseCorrente}, ${i}, this.value); aggiornaTabella();">
+          </td>
+        `;
+        tbody.appendChild(row);
+      }
+
+      const saldo = giorniLavorati * 50;
+      document.getElementById("resocontoMese").innerHTML = `
+        <p><strong>Totale pacchi:</strong> ${totalePacchi}</p>
+        <p><strong>Giorni lavorati:</strong> ${giorniLavorati}</p>
+        <p><strong>Saldo mese:</strong> €${saldo}</p>
+      `;
+    }
+
+    function cambiaMese() {
+      meseCorrente = parseInt(document.getElementById("mese").value);
+      aggiornaTabella();
+    }
+
+    aggiornaTabella();
+  </script>
+</body>
+</html>
